@@ -324,6 +324,23 @@ estat catalog search --word "国勢調査" --type CSV
 - `XLS_REP`
 - `DB`
 
+## Agent Skill
+
+OpenClawなどのAgentSkills対応環境で利用できるSkillを
+[`.agents/skills/estat`](.agents/skills/estat)に同梱しています。
+
+このリポジトリをOpenClawのworkspaceとして使用する場合は、自動的に検出されます。
+別のOpenClaw workspaceへコピーする場合は、このリポジトリ内で次を実行します。
+
+```bash
+openclaw skills install ./.agents/skills/estat --as estat
+```
+
+Skillは`estat`バイナリの存在を確認し、未導入の場合はGitHub Releaseと
+チェックサムを使った導入方法を案内します。導入後は、統計表の検索、
+メタ情報確認、件数確認、上限付きデータ取得の順に処理します。
+会話へのe-StatアプリケーションIDの貼り付けは求めません。
+
 ## 出力形式
 
 `--output`または`-o`で出力形式を指定します。

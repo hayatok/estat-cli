@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- AgentSkills-compatible `estat` skill for OpenClaw and other supported agents.
+- Guided CLI installation, secure authentication setup, and bounded statistical
+  data discovery and retrieval workflows for agents.
+
 ## [0.1.1] - 2026-07-27
 
 ### Added
