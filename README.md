@@ -7,14 +7,31 @@ It is designed for both people and autonomous agents: output is deterministic,
 credentials are redacted, large downloads are bounded, and statistical special
 values are preserved instead of silently converted to zero.
 
-The current release is **v0.1.0**, a practical read-only MVP.
+The current release is **v0.1.1**, a practical read-only MVP.
 
 ## Requirements
 
-- Go 1.25 or newer
 - An e-Stat account and application ID
 
-On macOS, the development toolchain can be installed with:
+## Installation
+
+Download the archive for your operating system and architecture from
+[GitHub Releases](https://github.com/hayatok/estat-cli/releases), extract it,
+and place the `estat` executable in a directory on your `PATH`.
+
+Release archives are provided for:
+
+- macOS (`darwin`): Intel (`amd64`) and Apple Silicon (`arm64`)
+- Linux: `amd64` and `arm64`
+- Windows: `amd64`
+
+Verify the downloaded archive against `checksums.txt` from the same release.
+Go is not required to run a release binary.
+
+## Build from source
+
+Building from source requires Go 1.25 or newer. On macOS, the development
+toolchain can be installed with:
 
 ```bash
 brew bundle
@@ -25,6 +42,14 @@ brew bundle
 ```bash
 go build -o estat ./cmd/estat
 ./estat version
+```
+
+Tagged releases are built and published automatically by GitHub Actions.
+Maintainers can create the next release by pushing a semantic-version tag:
+
+```bash
+git tag -a v0.1.2 -m "Release v0.1.2"
+git push origin v0.1.2
 ```
 
 ## Authentication

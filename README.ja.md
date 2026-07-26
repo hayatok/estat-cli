@@ -10,14 +10,31 @@
 認証情報のマスク、大量取得の制限、統計上の特殊値をゼロへ変換せず保持する
 仕組みを備えています。
 
-現在のリリースは、実用可能な読み取り専用MVPである **v0.1.0** です。
+現在のリリースは、実用可能な読み取り専用MVPである **v0.1.1** です。
 
 ## 必要環境
 
-- Go 1.25以上
 - e-StatのアカウントとアプリケーションID
 
-macOSでは、開発環境を次のコマンドで導入できます。
+## インストール
+
+[GitHub Releases](https://github.com/hayatok/estat-cli/releases)から、
+利用環境に対応するアーカイブをダウンロードして展開し、`estat`実行ファイルを
+`PATH`の通ったディレクトリへ配置してください。
+
+次の環境向けのアーカイブを公開します。
+
+- macOS（`darwin`）：Intel（`amd64`）およびApple Silicon（`arm64`）
+- Linux：`amd64`および`arm64`
+- Windows：`amd64`
+
+同じReleaseにある`checksums.txt`を使って、ダウンロードしたアーカイブの
+チェックサムを確認できます。Release版の実行にGoは必要ありません。
+
+## ソースからビルド
+
+ソースからのビルドにはGo 1.25以上が必要です。macOSでは、開発環境を
+次のコマンドで導入できます。
 
 ```bash
 brew bundle
@@ -28,6 +45,15 @@ brew bundle
 ```bash
 go build -o estat ./cmd/estat
 ./estat version
+```
+
+タグ付きReleaseはGitHub Actionsによって自動的にビルド・公開されます。
+メンテナーは、次のようにセマンティックバージョンのタグをpushして
+次回のReleaseを作成できます。
+
+```bash
+git tag -a v0.1.2 -m "Release v0.1.2"
+git push origin v0.1.2
 ```
 
 ## 認証設定
