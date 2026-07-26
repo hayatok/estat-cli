@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.0] - 2026-07-27
+
+### Added
+
+- Statistical table search with year, field, organization, area, and update filters.
+- Metadata inspection for table dimensions and classification codes.
+- Statistical cell counting before retrieval.
+- Normalized statistical data retrieval with dimension names and codes.
+- Safe `NEXT_KEY` pagination with explicit record limits.
+- Table, JSON, NDJSON, normalized CSV, and raw JSON output.
+- Data catalog search for files and database resources.
+- Preservation of missing, suppressed, and other non-numeric statistical values.
+- Secure application ID storage and connectivity checks.
+- Stable exit-code classifications for agents and shell scripts.
+- English and Japanese documentation with a verified Tokyo population example.
+- Unit, integration, race, and opt-in live API contract tests.
