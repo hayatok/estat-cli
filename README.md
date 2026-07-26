@@ -246,6 +246,24 @@ Search downloadable files and database resources:
 estat catalog search --word "国勢調査" --type CSV
 ```
 
+## Agent Skill
+
+An AgentSkills-compatible skill for OpenClaw and other supported agents is
+included at [`.agents/skills/estat`](.agents/skills/estat).
+
+When this repository is the OpenClaw workspace, the skill is discovered
+automatically. To copy it into another active OpenClaw workspace, run from this
+repository:
+
+```bash
+openclaw skills install ./.agents/skills/estat --as estat
+```
+
+The skill checks whether the `estat` binary is available, guides the user
+through installing a verified GitHub Release when needed, and follows a bounded
+search, metadata inspection, count, and retrieval workflow. It never asks the
+user to paste an e-Stat application ID into the conversation.
+
 ## Output contract
 
 - `table`: terminal-oriented display

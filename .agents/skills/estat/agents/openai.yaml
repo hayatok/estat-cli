@@ -1,0 +1,4 @@
+interface:
+  display_name: "e-Stat CLI"
+  short_description: "Search and retrieve Japanese government statistics"
+  default_prompt: "Use $estat to find and retrieve the Japanese government statistics needed for this task."
