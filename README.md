@@ -7,7 +7,7 @@ It is designed for both people and autonomous agents: output is deterministic,
 credentials are redacted, large downloads are bounded, and statistical special
 values are preserved instead of silently converted to zero.
 
-The current release is **v0.1.1**, a practical read-only MVP.
+The current release is **v0.1.2**, a practical read-only MVP.
 
 ## Requirements
 
@@ -48,8 +48,8 @@ Tagged releases are built and published automatically by GitHub Actions.
 Maintainers can create the next release by pushing a semantic-version tag:
 
 ```bash
-git tag -a v0.1.2 -m "Release v0.1.2"
-git push origin v0.1.2
+git tag -a v0.1.3 -m "Release v0.1.3"
+git push origin v0.1.3
 ```
 
 ## Authentication

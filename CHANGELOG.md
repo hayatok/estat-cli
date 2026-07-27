@@ -7,11 +7,18 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-07-28
+
 ### Added
 
 - AgentSkills-compatible `estat` skill for OpenClaw and other supported agents.
 - Guided CLI installation, secure authentication setup, and bounded statistical
   data discovery and retrieval workflows for agents.
+
+### Fixed
+
+- Treat e-Stat's empty-string pagination metadata as an empty result page
+  instead of failing to decode zero-result table searches.
 
 ## [0.1.1] - 2026-07-27
 
