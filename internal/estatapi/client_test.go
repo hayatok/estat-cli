@@ -66,6 +66,45 @@ func TestSearchTablesSendsCredentialsAndNormalizesResponse(t *testing.T) {
 	}
 }
 
+func TestSearchTablesAcceptsEmptyResultInfo(t *testing.T) {
+	t.Parallel()
+	transport := roundTripFunc(func(request *http.Request) (*http.Response, error) {
+		return &http.Response{
+			StatusCode: http.StatusOK,
+			Header:     http.Header{"Content-Type": []string{"application/json"}},
+			Body: io.NopCloser(strings.NewReader(`{
+				"GET_STATS_LIST": {
+					"RESULT": {"STATUS": 0, "ERROR_MSG": "正常"},
+					"DATALIST_INF": {
+						"NUMBER": 0,
+						"RESULT_INF": "",
+						"TABLE_INF": ""
+					}
+				}
+			}`)),
+		}, nil
+	})
+
+	client, err := NewClient(ClientOptions{
+		BaseURL:    "https://example.test",
+		AppID:      "secret-id",
+		HTTPClient: &http.Client{Timeout: time.Second, Transport: transport},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	response, err := client.SearchTables(context.Background(), TableSearchOptions{
+		Word:  "消費者物価指数 総合 年平均 2020年基準",
+		Limit: 20,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if response.Data.Page.Total != 0 || len(response.Data.Tables) != 0 {
+		t.Fatalf("unexpected response: %#v", response.Data)
+	}
+}
+
 func TestAPIErrorDoesNotExposeApplicationID(t *testing.T) {
 	t.Parallel()
 	transport := roundTripFunc(func(request *http.Request) (*http.Response, error) {

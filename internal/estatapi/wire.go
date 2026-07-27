@@ -25,6 +25,16 @@ type wirePage struct {
 	Next  Scalar `json:"NEXT_KEY"`
 }
 
+func (p *wirePage) UnmarshalJSON(data []byte) error {
+	data = bytes.TrimSpace(data)
+	if len(data) == 0 || bytes.Equal(data, []byte("null")) || (data[0] == '"' && data[len(data)-1] == '"') {
+		*p = wirePage{}
+		return nil
+	}
+	type pageAlias wirePage
+	return json.Unmarshal(data, (*pageAlias)(p))
+}
+
 func intValue(value Scalar) int {
 	n, _ := strconv.Atoi(value.String())
 	return n
