@@ -10,7 +10,7 @@
 認証情報のマスク、大量取得の制限、統計上の特殊値をゼロへ変換せず保持する
 仕組みを備えています。
 
-現在のリリースは、実用可能な読み取り専用MVPである **v0.1.2** です。
+現在のリリースは、実用可能な読み取り専用MVPである **v0.1.3** です。
 
 ## 必要環境
 
@@ -52,8 +52,8 @@ go build -o estat ./cmd/estat
 次回のReleaseを作成できます。
 
 ```bash
-git tag -a v0.1.3 -m "Release v0.1.3"
-git push origin v0.1.3
+git tag -a v0.1.4 -m "Release v0.1.4"
+git push origin v0.1.4
 ```
 
 ## 認証設定

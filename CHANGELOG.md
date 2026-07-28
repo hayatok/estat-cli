@@ -7,6 +7,17 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-07-28
+
+### Fixed
+
+- Validate one-based start positions and documented search enum ranges before
+  making API requests.
+- Reject malformed pagination, status, table-count, and data payload types
+  instead of silently treating them as empty or zero.
+- Enforce `--max-records` even when an API response contains more records than
+  requested, and mark the result as truncated.
+
 ## [0.1.2] - 2026-07-28
 
 ### Added
