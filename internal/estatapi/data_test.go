@@ -48,6 +48,22 @@ func TestNormalizeValueRejectsNonJSONNumbers(t *testing.T) {
 	}
 }
 
+func TestNormalizeValueAcceptsJSONNumberBoundaries(t *testing.T) {
+	t.Parallel()
+	for _, raw := range []string{
+		"-0",
+		"0",
+		"1e-999999",
+		"1E+999999",
+		"1234567890123456789012345678901234567890",
+	} {
+		got := normalizeValue(raw, "must be discarded for numbers")
+		if got.Number == nil || got.Number.String() != raw || got.Kind != "number" || got.Note != "" {
+			t.Errorf("%q was not preserved as a JSON number: %#v", raw, got)
+		}
+	}
+}
+
 func TestWireDataInfoAcceptsEmptyStringForCountResponse(t *testing.T) {
 	t.Parallel()
 	var data wireDataInfo

@@ -114,10 +114,14 @@ func (c *Client) SearchCatalog(ctx context.Context, options CatalogSearchOptions
 		}
 		items = append(items, normalized)
 	}
+	pageInfo, err := normalizedPage(envelope.Root.Data.Number, envelope.Root.Data.Page)
+	if err != nil {
+		return Response[CatalogPage]{Raw: raw}, err
+	}
 	page := CatalogPage{
 		SchemaVersion: SchemaVersion,
 		Kind:          "catalog_list",
-		Page:          normalizedPage(envelope.Root.Data.Number, envelope.Root.Data.Page),
+		Page:          pageInfo,
 		Items:         items,
 	}
 	return Response[CatalogPage]{Data: page, Raw: raw}, nil

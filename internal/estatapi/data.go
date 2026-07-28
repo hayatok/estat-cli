@@ -65,13 +65,21 @@ func (c *Client) GetData(ctx context.Context, options DataOptions) (Response[Dat
 		return Response[DataSet]{Raw: raw}, err
 	}
 
+	table, err := normalizeTable(envelope.Root.Data.Table)
+	if err != nil {
+		return Response[DataSet]{Raw: raw}, err
+	}
+	page, err := normalizedPage(envelope.Root.Data.Page.Total, envelope.Root.Data.Page)
+	if err != nil {
+		return Response[DataSet]{Raw: raw}, err
+	}
 	dimensions := normalizeClasses(envelope.Root.Data.Classes)
 	data := DataSet{
 		SchemaVersion: SchemaVersion,
 		Kind:          "data",
-		Table:         normalizeTable(envelope.Root.Data.Table),
+		Table:         table,
 		Dimensions:    dimensions,
-		Page:          normalizedPage(envelope.Root.Data.Page.Total, envelope.Root.Data.Page),
+		Page:          page,
 		Records:       normalizeRecords(options.TableID, envelope.Root.Data.Values, dimensions),
 	}
 	if data.Table.ID == "" {

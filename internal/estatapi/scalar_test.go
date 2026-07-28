@@ -48,3 +48,19 @@ func TestManyAcceptsOneArrayAndEmpty(t *testing.T) {
 		}
 	}
 }
+
+func TestWirePageRejectsNonEmptyString(t *testing.T) {
+	t.Parallel()
+	var page wirePage
+	if err := json.Unmarshal([]byte(`"not-a-page"`), &page); err == nil {
+		t.Fatal("expected a type error for a non-empty string")
+	}
+}
+
+func TestWireDataInfoRejectsNonEmptyString(t *testing.T) {
+	t.Parallel()
+	var data wireDataInfo
+	if err := json.Unmarshal([]byte(`"not-data"`), &data); err == nil {
+		t.Fatal("expected a type error for a non-empty string")
+	}
+}

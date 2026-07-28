@@ -31,10 +31,14 @@ func (c *Client) GetMetadata(ctx context.Context, tableID string, explanations b
 	if err := validateResult(envelope.Root.Result, status, c.appID); err != nil {
 		return Response[Metadata]{Raw: raw}, err
 	}
+	table, err := normalizeTable(envelope.Root.Metadata.Table)
+	if err != nil {
+		return Response[Metadata]{Raw: raw}, err
+	}
 	metadata := Metadata{
 		SchemaVersion: SchemaVersion,
 		Kind:          "metadata",
-		Table:         normalizeTable(envelope.Root.Metadata.Table),
+		Table:         table,
 		Dimensions:    normalizeClasses(envelope.Root.Metadata.Classes),
 	}
 	return Response[Metadata]{Data: metadata, Raw: raw}, nil

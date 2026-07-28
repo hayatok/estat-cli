@@ -59,13 +59,21 @@ func (c *Client) SearchTables(ctx context.Context, options TableSearchOptions) (
 		return Response[TablePage]{Raw: raw}, err
 	}
 	tables := make([]Table, 0, len(envelope.Root.Data.Tables))
-	for _, table := range envelope.Root.Data.Tables {
-		tables = append(tables, normalizeTable(table))
+	for _, wireTable := range envelope.Root.Data.Tables {
+		table, err := normalizeTable(wireTable)
+		if err != nil {
+			return Response[TablePage]{Raw: raw}, err
+		}
+		tables = append(tables, table)
+	}
+	pageInfo, err := normalizedPage(envelope.Root.Data.Number, envelope.Root.Data.Page)
+	if err != nil {
+		return Response[TablePage]{Raw: raw}, err
 	}
 	page := TablePage{
 		SchemaVersion: SchemaVersion,
 		Kind:          "table_list",
-		Page:          normalizedPage(envelope.Root.Data.Number, envelope.Root.Data.Page),
+		Page:          pageInfo,
 		Tables:        tables,
 	}
 	return Response[TablePage]{Data: page, Raw: raw}, nil

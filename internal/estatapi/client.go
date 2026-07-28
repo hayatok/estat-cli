@@ -163,7 +163,10 @@ func valueOrDefault(value, fallback string) string {
 }
 
 func validateResult(result wireResult, httpStatus int, secrets ...string) error {
-	status := result.statusCode()
+	status, err := result.statusCode()
+	if err != nil {
+		return err
+	}
 	if status >= 100 {
 		message := result.ErrorMsg.String()
 		for _, secret := range secrets {

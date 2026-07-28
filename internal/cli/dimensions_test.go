@@ -19,3 +19,30 @@ func TestParseDimensionsRejectsUnknownDimension(t *testing.T) {
 		t.Fatal("expected an error")
 	}
 }
+
+func TestParseDimensionsAcceptsCategoryBoundaries(t *testing.T) {
+	t.Parallel()
+	got, err := parseDimensions([]string{"cat01=first", "cat15=last"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got["cat01"] != "first" || got["cat15"] != "last" {
+		t.Fatalf("unexpected category boundaries: %#v", got)
+	}
+}
+
+func TestParseDimensionsRejectsMalformedBoundaryValues(t *testing.T) {
+	t.Parallel()
+	for _, value := range []string{
+		"cat00=value",
+		"cat16=value",
+		"CAT01=value",
+		"area",
+		"area=",
+		"=13000",
+	} {
+		if _, err := parseDimensions([]string{value}); err == nil {
+			t.Errorf("%q unexpectedly accepted", value)
+		}
+	}
+}

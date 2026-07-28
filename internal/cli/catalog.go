@@ -28,6 +28,9 @@ func (a *app) newCatalogSearchCommand() *cobra.Command {
 			if options.Limit < 1 || options.Limit > 100000 {
 				return usageError("--limit must be between 1 and 100000")
 			}
+			if options.StartPosition < 1 {
+				return usageError("--start must be at least 1")
+			}
 			client, err := a.clientFunc()
 			if err != nil {
 				return err

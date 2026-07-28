@@ -28,6 +28,15 @@ func (a *app) newTablesSearchCommand() *cobra.Command {
 			if options.Limit < 1 || options.Limit > 100000 {
 				return usageError("--limit must be between 1 and 100000")
 			}
+			if options.StartPosition < 1 {
+				return usageError("--start must be at least 1")
+			}
+			if options.SearchKind < 1 || options.SearchKind > 2 {
+				return usageError("--kind must be 1 or 2")
+			}
+			if options.CollectArea < 0 || options.CollectArea > 3 {
+				return usageError("--collect-area must be between 0 and 3")
+			}
 			client, err := a.clientFunc()
 			if err != nil {
 				return err

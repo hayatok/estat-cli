@@ -124,6 +124,9 @@ func (a *app) newDataGetCommand() *cobra.Command {
 			if maxRecords < 1 {
 				return usageError("--max-records must be at least 1")
 			}
+			if start < 1 {
+				return usageError("--start must be at least 1")
+			}
 			if a.output == "raw" && allPages {
 				return usageError("--output raw cannot be combined with --all-pages")
 			}
@@ -147,6 +150,10 @@ func (a *app) newDataGetCommand() *cobra.Command {
 			}
 			data := response.Data
 			raw := response.Raw
+			if len(data.Records) > maxRecords {
+				data.Records = data.Records[:maxRecords]
+				data.Page.Truncated = true
+			}
 			if !allPages {
 				if data.Page.Next > 0 {
 					data.Page.Truncated = true
@@ -162,6 +169,10 @@ func (a *app) newDataGetCommand() *cobra.Command {
 				next, err := client.GetData(ctx, options)
 				if err != nil {
 					return classifyError(err)
+				}
+				if len(next.Data.Records) > remaining {
+					next.Data.Records = next.Data.Records[:remaining]
+					data.Page.Truncated = true
 				}
 				data.Records = append(data.Records, next.Data.Records...)
 				data.Page.To = next.Data.Page.To

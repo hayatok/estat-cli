@@ -105,6 +105,46 @@ func TestSearchTablesAcceptsEmptyResultInfo(t *testing.T) {
 	}
 }
 
+func TestSearchTablesRejectsInvalidPaginationNumbers(t *testing.T) {
+	t.Parallel()
+	for _, total := range []string{
+		`"not-a-number"`,
+		`"999999999999999999999999999999999999999999999999"`,
+	} {
+		total := total
+		t.Run(total, func(t *testing.T) {
+			t.Parallel()
+			transport := roundTripFunc(func(request *http.Request) (*http.Response, error) {
+				return &http.Response{
+					StatusCode: http.StatusOK,
+					Header:     http.Header{"Content-Type": []string{"application/json"}},
+					Body: io.NopCloser(strings.NewReader(`{
+						"GET_STATS_LIST": {
+							"RESULT": {"STATUS": 0, "ERROR_MSG": "正常"},
+							"DATALIST_INF": {
+								"NUMBER": ` + total + `,
+								"RESULT_INF": "",
+								"TABLE_INF": ""
+							}
+						}
+					}`)),
+				}, nil
+			})
+			client, err := NewClient(ClientOptions{
+				BaseURL:    "https://example.test",
+				AppID:      "secret-id",
+				HTTPClient: &http.Client{Timeout: time.Second, Transport: transport},
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := client.SearchTables(context.Background(), TableSearchOptions{Limit: 1}); err == nil {
+				t.Fatalf("expected invalid pagination total %s to be rejected", total)
+			}
+		})
+	}
+}
+
 func TestAPIErrorDoesNotExposeApplicationID(t *testing.T) {
 	t.Parallel()
 	transport := roundTripFunc(func(request *http.Request) (*http.Response, error) {

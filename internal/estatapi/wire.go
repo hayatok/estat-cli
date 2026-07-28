@@ -13,9 +13,8 @@ type wireResult struct {
 	Date     Scalar `json:"DATE"`
 }
 
-func (r wireResult) statusCode() int {
-	value, _ := strconv.Atoi(r.Status.String())
-	return value
+func (r wireResult) statusCode() (int, error) {
+	return nonNegativeIntValue("RESULT.STATUS", r.Status)
 }
 
 type wirePage struct {
@@ -27,7 +26,18 @@ type wirePage struct {
 
 func (p *wirePage) UnmarshalJSON(data []byte) error {
 	data = bytes.TrimSpace(data)
-	if len(data) == 0 || bytes.Equal(data, []byte("null")) || (data[0] == '"' && data[len(data)-1] == '"') {
+	if len(data) == 0 || bytes.Equal(data, []byte("null")) {
+		*p = wirePage{}
+		return nil
+	}
+	if data[0] == '"' {
+		var value string
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		if value != "" {
+			return fmt.Errorf("decode RESULT_INF: expected object or empty string")
+		}
 		*p = wirePage{}
 		return nil
 	}
@@ -35,22 +45,47 @@ func (p *wirePage) UnmarshalJSON(data []byte) error {
 	return json.Unmarshal(data, (*pageAlias)(p))
 }
 
-func intValue(value Scalar) int {
-	n, _ := strconv.Atoi(value.String())
-	return n
+func nonNegativeIntValue(field string, value Scalar) (int, error) {
+	text := value.String()
+	if text == "" {
+		return 0, nil
+	}
+	number, err := strconv.Atoi(text)
+	if err != nil || number < 0 {
+		return 0, fmt.Errorf("decode e-Stat response: invalid %s %q", field, text)
+	}
+	return number, nil
 }
 
-func normalizedPage(number Scalar, page wirePage) PageInfo {
-	total := intValue(page.Total)
+func normalizedPage(number Scalar, page wirePage) (PageInfo, error) {
+	total, err := nonNegativeIntValue("RESULT_INF.TOTAL_NUMBER", page.Total)
+	if err != nil {
+		return PageInfo{}, err
+	}
 	if total == 0 {
-		total = intValue(number)
+		total, err = nonNegativeIntValue("NUMBER", number)
+		if err != nil {
+			return PageInfo{}, err
+		}
+	}
+	from, err := nonNegativeIntValue("RESULT_INF.FROM_NUMBER", page.From)
+	if err != nil {
+		return PageInfo{}, err
+	}
+	to, err := nonNegativeIntValue("RESULT_INF.TO_NUMBER", page.To)
+	if err != nil {
+		return PageInfo{}, err
+	}
+	next, err := nonNegativeIntValue("RESULT_INF.NEXT_KEY", page.Next)
+	if err != nil {
+		return PageInfo{}, err
 	}
 	return PageInfo{
 		Total: total,
-		From:  intValue(page.From),
-		To:    intValue(page.To),
-		Next:  intValue(page.Next),
-	}
+		From:  from,
+		To:    to,
+		Next:  next,
+	}, nil
 }
 
 type wireTable struct {
@@ -67,7 +102,11 @@ type wireTable struct {
 	OverallTotal   Scalar `json:"OVERALL_TOTAL_NUMBER"`
 }
 
-func normalizeTable(table wireTable) Table {
+func normalizeTable(table wireTable) (Table, error) {
+	totalRecords, err := nonNegativeIntValue("TABLE_INF.OVERALL_TOTAL_NUMBER", table.OverallTotal)
+	if err != nil {
+		return Table{}, err
+	}
 	return Table{
 		ID:             table.ID.String(),
 		StatisticsCode: table.StatName.Code.String(),
@@ -79,8 +118,8 @@ func normalizeTable(table wireTable) Table {
 		OpenDate:       table.OpenDate.String(),
 		UpdatedDate:    table.UpdatedDate.String(),
 		CollectArea:    table.CollectArea.String(),
-		TotalRecords:   intValue(table.OverallTotal),
-	}
+		TotalRecords:   totalRecords,
+	}, nil
 }
 
 type wireClass struct {
@@ -158,7 +197,18 @@ type wireDataInfo struct {
 
 func (d *wireDataInfo) UnmarshalJSON(data []byte) error {
 	data = bytes.TrimSpace(data)
-	if len(data) == 0 || bytes.Equal(data, []byte("null")) || (data[0] == '"' && data[len(data)-1] == '"') {
+	if len(data) == 0 || bytes.Equal(data, []byte("null")) {
+		*d = wireDataInfo{}
+		return nil
+	}
+	if data[0] == '"' {
+		var value string
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		if value != "" {
+			return fmt.Errorf("decode DATA_INF: expected object or empty string")
+		}
 		*d = wireDataInfo{}
 		return nil
 	}
